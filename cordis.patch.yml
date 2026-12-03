@@ -3,13 +3,24 @@
 # Rows here are overridden by the profile's own cordis.patch.yml and any
 # --patch overlays, so a deployment can retune or disable any of them.
 #
-# - The aggregate `ssh-remote` row mounts ctx.ssh / ctx.subprocess / ctx.fs and
-#   makes the client bundle scannable. Its connection is a placeholder: nothing
-#   connects lazily — real remote work happens on registry connections created
-#   in the web UI and persisted to ~/.dsh/dsh-ssh-connections.json.
+# - The aggregate `ssh-remote` row mounts ctx.ssh plus the routing facades that
+#   provide ctx.subprocess / ctx.fs, and makes the client bundle scannable. Its
+#   connection is a placeholder: nothing connects lazily — real remote work
+#   happens on registry connections created in the web UI and persisted to
+#   ~/.dsh/dsh-ssh-connections.json.
+# - The core `fs-sandbox` and `subprocess` rows are disabled because the routing
+#   facades own those two service names and dispatch per call. Exactly one
+#   provider of each service stays mounted, so a local session keeps using the
+#   local backends the facade carries.
 # - The default host directory picker is disabled because dsh-ssh's client UI
 #   (sidebar + browser, plus the native system chooser) takes over the whole
 #   add-workspace flow.
+
+# 门面独占 fs / subprocess 两个服务名，核心行必须让位
+- id: fs-sandbox
+  disabled: true
+- id: subprocess
+  disabled: true
 
 # 关闭默认 -auto picker（它动态挂载的界面随行一起消失）
 - id: directory-picker
