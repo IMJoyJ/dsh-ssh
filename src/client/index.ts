@@ -123,10 +123,18 @@ function directoryService(ctx: Context): ClientWorkspaces {
   throw new Error('dsh-ssh: no client workspace directory service is available (expected ctx.uiWorkspace)')
 }
 
+/** All directory-flow holes exposed across DSH 0.2–0.4. */
+const DIRECTORY_FLOW_HOLES = [
+  'conversation.hero.workspace.directoryFlow',
+  'sidebar.workspaces.directoryFlow',
+  'workspace.picker.directoryFlow',
+  'workspace.dialogs.directoryFlow',
+] as const
+
 /**
- * Client plugin body: fill both directory-flow holes with the SSH workspace
- * flow. `slots.inject` waits for each hole's declaration, and the generator
- * installs the two registrations transactionally.
+ * Client plugin body: fill every directory-flow hole with the SSH workspace
+ * flow. Each hole registers independently so older hosts lacking a newer hole
+ * still mount the remaining flows.
  * @param ctx - client root context.
  */
 export function apply(ctx: Context): void {
@@ -146,13 +154,9 @@ export function apply(ctx: Context): void {
       },
     }
   }
-  ctx.slots.inject('conversation.hero.workspace.directoryFlow', () =>
-    ctx.slots.inject('sidebar.workspaces.directoryFlow', function* () {
-      yield ctx.slots.register({
-        name: 'conversation.hero.workspace.directoryFlow', inject: injected,
-      }, SshWorkspaceFlow)
-      yield ctx.slots.register({
-        name: 'sidebar.workspaces.directoryFlow', inject: injected,
-      }, SshWorkspaceFlow)
-    }))
+  for (const hole of DIRECTORY_FLOW_HOLES) {
+    ctx.slots.inject(hole, () => ctx.slots.register({
+      name: hole, inject: injected,
+    }, SshWorkspaceFlow))
+  }
 }
