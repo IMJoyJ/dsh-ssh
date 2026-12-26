@@ -13,6 +13,7 @@ import assert from 'node:assert/strict'
 
 import { isSshRouted, isAnySshRouted, pickBackend, pickBackendAny } from '../lib/route.js'
 import { parseSshTargetKey, sshRoutePlaceholder } from '../lib/transport.js'
+import { inject } from '../lib/index.js'
 
 /** A context whose registry exposes exactly the supplied connection ids. */
 function ctxWithConnections(...ids) {
@@ -23,6 +24,10 @@ function ctxWithConnections(...ids) {
 }
 
 const emptyCtx = ctxWithConnections()
+
+test('the package entry exposes the aggregate plugin dependencies', () => {
+  assert.deepEqual(inject, ['sandboxPolicy'])
+})
 
 test('a Windows drive path stays local', () => {
   assert.equal(isSshRouted(emptyCtx, 'D:\\OneTimeTask\\261201VPSInvestigation'), false)

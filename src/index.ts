@@ -23,4 +23,4 @@ export { isSshRoutePlaceholder, parseSshTargetKey, resolveSshCwd, resolveSshTarg
 export type { SshCwdRoute, SshTransport } from './transport.ts'
 export { SshConnection } from './connection.ts'
 export type { SshConnectionSpec } from './connection.ts'
-export { apply } from './plugin.ts'
+export { apply, inject } from './plugin.ts'
